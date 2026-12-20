@@ -7,6 +7,9 @@ export const CONTACT = {
     primaryWaLink: "https://wa.me/6281234239911",
 };
 
+// Link WhatsApp dengan pesan yang sudah terisi
+export const waLink = (pesan: string) => `${CONTACT.primaryWaLink}?text=${encodeURIComponent(pesan)}`;
+
 export const BENEFITS = [
     {
         icon: "Code2",
@@ -269,7 +272,7 @@ export const PORTFOLIO: PortfolioItem[] = [
     {
         number: "06",
         slug: "mcrepes-eoq",
-        title: "MCrepes — Inventori & Algoritma EOQ",
+        title: "MCrepes: Inventori & Algoritma EOQ",
         year: "2024",
         category: "Tugas Kuliah",
         categorySubtitle: "Supply Chain & EOQ Algorithm",
@@ -291,34 +294,48 @@ export type Testimonial = {
     name: string;
     role: string;
     quote: string;
+    // Hanya testimoni asli yang ditampilkan di website
+    asli: boolean;
 };
 
-// 2 pertama asli dari highlight IG, sisanya masih placeholder
+// 2 pertama asli dari highlight IG, sisanya masih placeholder.
+// Ganti placeholder dengan testimoni klien nyata, lalu ubah `asli` jadi true.
 export const TESTIMONIALS: Testimonial[] = [
+    {
+        name: "CV Chandra Kirana Indonesia",
+        role: "Company Profile",
+        quote: "Websitenya terlihat profesional dan sesuai dengan yang kami minta. Terima kasih tim Codevela.",
+        asli: true,
+    },
     {
         name: "C***s",
         role: "Tugas Kuliah",
         quote: "Udah aku cek dan sesuai permintaan, mantap banget hasilnya ",
+        asli: true,
     },
     {
         name: "B***",
         role: "Tugas Kuliah",
-        quote: "Terimakasih banyak kak projeknya lengkap, adminnya baik dan ramah👍🤩"
+        quote: "Terimakasih banyak kak projeknya lengkap, adminnya baik dan ramah👍🤩",
+        asli: true,
     },
     {
         name: "Dimas P***",
         role: "Sistem Informasi",
         quote: "Komunikasinya enak dan jelas, revisi ditangani cepat, dan progres selalu di-update sampai tuntas.",
+        asli: false,
     },
     {
         name: "Reza A***",
         role: "Landing Page",
         quote: "Desainnya modern, loading-nya super cepat dan responsif, langsung dipakai buat campaign tanpa kendala.",
+        asli: false,
     },
     {
         name: "Fajar K***",
         role: "Custom Web App",
         quote: "Alur logika dan skema databasenya dirancang rapi sejak awal, pas implementasi coding jadi minim bug.",
+        asli: false,
     },
 ];
 
@@ -468,4 +485,4 @@ export const TECH_STACK: TechStackItem[] = [
     { name: "Docker", category: "Containerization", icon: "SiDocker", color: "#2496ED" },
     { name: "PHP", category: "Server Language", icon: "SiPhp", color: "#777BB4" },
     { name: "Postman", category: "API Testing", icon: "SiPostman", color: "#FF6C37" },
-];
+];

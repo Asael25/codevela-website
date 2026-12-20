@@ -1,79 +1,61 @@
-"use client";
+import { BENEFITS, GUARANTEES } from "@/lib/data";
 
-import { motion } from "framer-motion";
-import { BENEFITS } from "@/lib/data";
-import { Code2, Clock, MessageSquare, LucideIcon } from "lucide-react";
-
-const ICON_MAP: Record<string, LucideIcon> = {
-    Code2,
-    Clock,
-    MessageSquare,
-};
-
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.15, delayChildren: 0.05 },
-    },
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 36 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
-    },
-};
+// Motif guilloche seperti pada sertifikat, dihitung sekali saat build
+function roset(dasar: number, ayun: number, kelopak: number, fase: number) {
+    const titik: string[] = [];
+    for (let i = 0; i <= 360; i += 2) {
+        const a = (i * Math.PI) / 180;
+        const r = dasar + ayun * Math.sin(kelopak * a + fase);
+        titik.push(`${(200 + r * Math.cos(a)).toFixed(1)} ${(200 + r * Math.sin(a)).toFixed(1)}`);
+    }
+    return `M${titik.join("L")}Z`;
+}
+const ROSET = [
+    ...Array.from({ length: 12 }, (_, i) => roset(152, 34, 12, (i * Math.PI) / 6)),
+    ...Array.from({ length: 10 }, (_, i) => roset(80, 30, 8, (i * Math.PI) / 5)),
+];
 
 export default function Benefits() {
     return (
-        <section id="benefit" className="py-10 md:py-13 border-t border-base-gray-light">
-            <div className="max-w-6xl mx-auto px-6">
+        <section id="benefit" className="py-20 lg:py-28">
+            <div className="wrap grid gap-16 lg:grid-cols-2 lg:gap-20">
+                <div>
+                    <h2 className="judul">Kenapa memilih Codevela</h2>
+                    <dl className="mt-10 border-t border-ink lg:mt-14">
+                        {BENEFITS.map((b) => (
+                            <div key={b.title} className="border-b border-line py-7">
+                                <dt className="font-serif text-2xl leading-tight tracking-[-0.02em] lg:text-[1.75rem]">{b.title}</dt>
+                                <dd className="mt-2 max-w-[30rem] leading-relaxed text-mute">{b.description.replace("H-1", "H\u20111")}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3, margin: "0px 0px -60px 0px" }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                >
-                    <span className="font-mono text-xs uppercase tracking-widest text-base-gray font-semibold">Komitmen Utama</span>
-                    <h2 className="mt-1.5 font-mono text-2xl md:text-3xl font-semibold text-base-black">
-                        Kenapa Memilih Codevela
-                    </h2>
-                </motion.div>
-
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.25, margin: "0px 0px -70px 0px" }}
-                    className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4"
-                >
-                    {BENEFITS.map((benefit) => {
-                        const IconComponent = ICON_MAP[benefit.icon] || Code2;
-                        return (
-                            <motion.div
-                                key={benefit.title}
-                                variants={itemVariants}
-                                className="group p-7 rounded-xl border border-base-gray-light bg-base-white shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-base-black/30 transition-all duration-300 cursor-default"
-                            >
-                                <div className="w-10 h-10 rounded-xl border border-base-gray-light bg-base-subtle flex items-center justify-center mb-5 group-hover:bg-base-black group-hover:border-base-black transition-all duration-300">
-                                    <IconComponent className="w-5 h-5 text-base-gray-dark group-hover:text-base-white transition-colors duration-300" />
+                {/* Garansi dibingkai seperti sertifikat */}
+                <div className="group overflow-hidden bg-ink p-3 text-paper">
+                    <div className="relative flex h-full flex-col overflow-hidden border border-ash/60 px-6 py-9 sm:px-10 sm:py-11">
+                        <svg
+                            viewBox="0 0 400 400"
+                            aria-hidden
+                            className="absolute -top-28 -right-28 size-[22rem] transition-transform duration-[2.4s] ease-layar group-hover:rotate-45 sm:size-[26rem]"
+                        >
+                            <g fill="none" stroke="#fff" strokeWidth="0.6" opacity="0.5">
+                                {ROSET.map((d, i) => <path key={i} d={d} />)}
+                            </g>
+                        </svg>
+                        <h3 className="relative mt-48 font-serif text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] tracking-[-0.025em] sm:mt-56">
+                            Garansi Codevela
+                        </h3>
+                        <dl className="relative mt-auto pt-8">
+                            {GUARANTEES.map((g) => (
+                                <div key={g.title} className="border-t border-ash/40 py-5 last:pb-0 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-6">
+                                    <dt className="font-medium">{g.title}</dt>
+                                    <dd className="mt-1 text-[0.95rem] leading-relaxed text-ash sm:mt-0">{g.description}</dd>
                                 </div>
-
-                                <h3 className="font-mono text-base font-semibold text-base-black">
-                                    {benefit.title}
-                                </h3>
-
-                                <p className="mt-2 text-sm text-base-gray-dark leading-relaxed">
-                                    {benefit.description}
-                                </p>
-                            </motion.div>
-                        );
-                    })}
-                </motion.div>
+                            ))}
+                        </dl>
+                    </div>
+                </div>
             </div>
         </section>
     );
