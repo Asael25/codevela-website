@@ -8,7 +8,7 @@ const serif = Source_Serif_4({ subsets: ["latin"], axes: ["opsz"], variable: "--
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", preload: false });
 
 export const metadata: Metadata = {
-  title: "Codevela — Jasa Web & App Development",
+  title: "Codevela | Jasa Web & App Development",
   description: "Solusi IT & pemrograman profesional untuk bisnis dan akademik. Clean code, on-time delivery, komunikasi transparan.",
   icons: {
     icon: [
