@@ -428,7 +428,6 @@ export function buatSailScene({ wadah, section, teks, fontMono, diam, onSiap }: 
     let progres = 0;
     let naik = 0;
     let waktu = 0;
-    let dijeda = false;
 
     function gambarBingkai(t: number) {
         const m = diam ? 0 : rentang(progres, 0.15, 0.62);
@@ -478,13 +477,7 @@ export function buatSailScene({ wadah, section, teks, fontMono, diam, onSiap }: 
         const jarak = r.height - window.innerHeight;
         const p = jarak > 0 ? clamp01(-r.top / jarak) : 0;
         progres += (p - progres) * (1 - Math.exp(-dt * 9));
-        // Saat dijeda kain diam, tetapi transisi scroll tetap berjalan
-        if (dijeda) {
-            hembus = 0;
-            dorongSasaran = 0;
-        } else {
-            waktu += dt * (1 + hembus * 0.5);
-        }
+        waktu += dt * (1 + hembus * 0.5);
         naik += dt / 2.1;
         hembus *= Math.exp(-dt * 1.4);
         dorong += (dorongSasaran - dorong) * (1 - Math.exp(-dt * 4));
@@ -534,10 +527,5 @@ export function buatSailScene({ wadah, section, teks, fontMono, diam, onSiap }: 
         kanvas.remove();
     };
 
-    return {
-        hancurkan,
-        jeda: (nilai: boolean) => {
-            dijeda = nilai;
-        },
-    };
+    return { hancurkan };
 }

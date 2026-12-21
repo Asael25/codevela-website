@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Pause, Play } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CONTACT } from "@/lib/data";
 
@@ -24,8 +23,7 @@ export default function Hero() {
     const section = useRef<HTMLElement>(null);
     const wadah = useRef<HTMLDivElement>(null);
     const teks = useRef<HTMLDivElement>(null);
-    const adegan = useRef<{ hancurkan: () => void; jeda: (nilai: boolean) => void } | null>(null);
-    const [dijeda, setDijeda] = useState(false);
+    const adegan = useRef<{ hancurkan: () => void } | null>(null);
     const [status, setStatus] = useState<"muat" | "siap" | "gagal">("muat");
 
     const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
@@ -148,20 +146,6 @@ export default function Hero() {
                     </div>
                     {status === "gagal" && <LayarStatis className="mx-auto min-h-0 w-full flex-1 py-6 lg:hidden" />}
                 </motion.div>
-
-                {status === "siap" && (
-                    <button
-                        type="button"
-                        aria-label={dijeda ? "Putar animasi layar" : "Jeda animasi layar"}
-                        onClick={() => {
-                            adegan.current?.jeda(!dijeda);
-                            setDijeda(!dijeda);
-                        }}
-                        className="absolute right-3 bottom-3 z-10 grid size-11 place-items-center bg-paper text-mute transition-colors hover:bg-ink hover:text-paper motion-reduce:hidden lg:right-6 lg:bottom-6"
-                    >
-                        {dijeda ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
-                    </button>
-                )}
 
                 {status !== "gagal" && (
                     <motion.div
