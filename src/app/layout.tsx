@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Host_Grotesk, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
+const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host" });
+const serif = Source_Serif_4({ subsets: ["latin"], axes: ["opsz"], variable: "--font-source-serif" });
+// Hanya dipakai untuk kode di kain layar, jadi tidak perlu di-preload
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", preload: false });
 
 export const metadata: Metadata = {
-  title: "Codevela — Jasa Web & App Development",
+  title: "Codevela | Jasa Web & App Development",
   description: "Solusi IT & pemrograman profesional untuk bisnis dan akademik. Clean code, on-time delivery, komunikasi transparan.",
   icons: {
     icon: [
@@ -19,10 +21,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${mono.variable}`}>
-      <body className="font-sans text-base-black antialiased">
-        {children}
-      </body>
+    <html lang="id" data-scroll-behavior="smooth" className={`${host.variable} ${serif.variable} ${mono.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

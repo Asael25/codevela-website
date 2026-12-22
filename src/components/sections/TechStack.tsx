@@ -1,131 +1,55 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { TECH_STACK, TechStackItem } from "@/lib/data";
-import { IconType } from "react-icons";
+import { useState, type CSSProperties } from "react";
+import type { IconType } from "react-icons";
 import {
-    SiNextdotjs,
-    SiLaravel,
-    SiReact,
-    SiFlutter,
-    SiMysql,
-    SiSupabase,
-    SiGithub,
-    SiTailwindcss,
-    SiTypescript,
-    SiNodedotjs,
-    SiPostgresql,
-    SiPython,
-    SiDocker,
-    SiPhp,
-    SiPostman,
+    SiDocker, SiFlutter, SiGithub, SiLaravel, SiMysql, SiNextdotjs, SiNodedotjs, SiPhp,
+    SiPostgresql, SiPostman, SiPython, SiReact, SiSupabase, SiTailwindcss, SiTypescript,
 } from "react-icons/si";
+import { TECH_STACK } from "@/lib/data";
 
-const ICON_MAP: Record<string, IconType> = {
-    SiNextdotjs,
-    SiLaravel,
-    SiReact,
-    SiFlutter,
-    SiMysql,
-    SiSupabase,
-    SiGithub,
-    SiTailwindcss,
-    SiTypescript,
-    SiNodedotjs,
-    SiPostgresql,
-    SiPython,
-    SiDocker,
-    SiPhp,
-    SiPostman,
+const IKON: Record<string, IconType> = {
+    SiDocker, SiFlutter, SiGithub, SiLaravel, SiMysql, SiNextdotjs, SiNodedotjs, SiPhp,
+    SiPostgresql, SiPostman, SiPython, SiReact, SiSupabase, SiTailwindcss, SiTypescript,
 };
 
-function TechCard({ item }: { item: TechStackItem }) {
-    const IconComponent = ICON_MAP[item.icon] || SiReact;
-
-    return (
-        <div className="group relative flex items-center gap-3.5 px-4 py-3 rounded-xl border border-base-gray-light bg-base-white shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-base-black/40 transition-all duration-300 shrink-0 cursor-default select-none min-w-[200px]">
-            <div
-                className="w-10 h-10 rounded-lg border border-base-gray-light/60 bg-base-subtle/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300"
-                style={{
-                    backgroundColor: `${item.color}10`, // 10% opacity tint
-                }}
-            >
-                <IconComponent
-                    className="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
-                    style={{ color: item.color }}
-                />
-            </div>
-            <div className="flex flex-col min-w-0">
-                <span className="font-mono text-sm font-semibold text-base-black truncate group-hover:text-base-black/90">
-                    {item.name}
-                </span>
-                <span className="text-[11px] font-mono text-base-gray-medium truncate">
-                    {item.category}
-                </span>
-            </div>
-        </div>
-    );
-}
-
+// Satu baris di desktop, tiga baris di HP, seperti potongan tabel periodik
 export default function TechStack() {
-    // Split into 2 rows for balanced opposite-direction marquee
-    const halfIndex = Math.ceil(TECH_STACK.length / 2);
-    const row1 = TECH_STACK.slice(0, halfIndex);
-    const row2 = TECH_STACK.slice(halfIndex);
-
-    // Duplicate arrays for seamless infinite loop
-    const duplicatedRow1 = [...row1, ...row1];
-    const duplicatedRow2 = [...row2, ...row2];
+    const [pilihan, setPilihan] = useState(0);
+    const aktif = TECH_STACK[pilihan];
 
     return (
-        <section id="tech-stack" className="py-10 md:py-14 border-t border-base-gray-light overflow-hidden relative">
-            <div className="max-w-6xl mx-auto px-6 mb-8">
-                <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3, margin: "0px 0px -60px 0px" }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                >
-                    <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs uppercase tracking-widest text-base-gray font-semibold">
-                            Teknologi & Tools
-                        </span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-base-black animate-pulse" />
-                    </div>
-                    <h2 className="mt-1.5 font-mono text-2xl md:text-3xl font-semibold text-base-black">
-                        Tech Stack Modern & Teruji
-                    </h2>
-                    <p className="mt-2 text-sm text-base-gray-dark max-w-xl leading-relaxed">
-                        Kami menggunakan teknologi dan tools industri terkini untuk memastikan kode rapi, performa responsif, dan kemudahan skalabilitas jangka panjang.
+        <section id="teknologi" className="pb-16 lg:pb-24">
+            <div className="wrap">
+                <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+                    <h2 className="judul">Teknologi yang kami pakai</h2>
+                    <p aria-live="polite" className="text-mute lg:pb-1.5 lg:text-right">
+                        <span className="font-medium text-ink">{aktif.name}</span>, {aktif.category}
                     </p>
-                </motion.div>
-            </div>
-
-            {/* Marquee Container with side gradient masks */}
-            <div className="relative w-full overflow-hidden py-2 space-y-4">
-                {/* Left & Right Gradient Shadows */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-32 bg-gradient-to-r from-[#F2F2F2] to-transparent z-10"
-                />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-32 bg-gradient-to-l from-[#F2F2F2] to-transparent z-10"
-                />
-
-                {/* Row 1: Leftward Marquee */}
-                <div className="flex animate-marquee gap-4 items-center">
-                    {duplicatedRow1.map((item, idx) => (
-                        <TechCard key={`row1-${item.name}-${idx}`} item={item} />
-                    ))}
                 </div>
-
-                {/* Row 2: Rightward Marquee (Opposite direction) */}
-                <div className="flex animate-marquee-reverse gap-4 items-center">
-                    {duplicatedRow2.map((item, idx) => (
-                        <TechCard key={`row2-${item.name}-${idx}`} item={item} />
-                    ))}
-                </div>
+                <ul className="mt-6 grid grid-cols-5 border-t border-l border-ink lg:mt-8 lg:grid-cols-15">
+                    {TECH_STACK.map((t, i) => {
+                        const Ikon = IKON[t.icon];
+                        return (
+                            <li key={t.name} className="border-r border-b border-ink">
+                                <button
+                                    type="button"
+                                    aria-pressed={i === pilihan}
+                                    onClick={() => setPilihan(i)}
+                                    onMouseEnter={() => setPilihan(i)}
+                                    onFocus={() => setPilihan(i)}
+                                    style={{ "--warna": t.color } as CSSProperties}
+                                    className={`flex h-full w-full flex-col items-center gap-2 px-0.5 pt-3.5 pb-2.5 transition-colors duration-200 focus-visible:-outline-offset-4 lg:pt-5 lg:pb-4 ${i === pilihan ? "bg-mist" : ""}`}
+                                >
+                                    {Ikon && (
+                                        <Ikon aria-hidden className={`size-6 transition duration-300 ease-layar lg:size-7 ${i === pilihan ? "scale-110 text-(--warna)" : ""}`} />
+                                    )}
+                                    <span className="grid min-h-7 place-items-center text-center text-[0.6875rem] leading-tight font-medium sm:text-xs">{t.name}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
             </div>
         </section>
     );

@@ -1,188 +1,129 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import Button from "@/components/ui/Button";
 import { CONTACT } from "@/lib/data";
-import { Menu, X, ArrowUpRight, MessageSquare } from "lucide-react";
 
 const NAV_LINKS = [
-    { href: "#benefit", label: "Codevela" },
-    { href: "#alur-kerja", label: "Alur Kerja" },
-    { href: "#layanan", label: "Layanan" },
     { href: "#portofolio", label: "Portofolio" },
+    { href: "#layanan", label: "Layanan" },
+    { href: "#alur-kerja", label: "Alur Kerja" },
+    { href: "#benefit", label: "Kenapa Codevela" },
     { href: "#faq", label: "FAQ" },
 ];
 
 export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [activeSection, setActiveSection] = useState<string>("");
+    const [aktif, setAktif] = useState("");
+    const tombolMenu = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 12);
+        const cekScroll = () => setScrolled(window.scrollY > 12);
+        cekScroll();
+        window.addEventListener("scroll", cekScroll, { passive: true });
 
-            const sectionIds = ["benefit", "alur-kerja", "layanan", "portofolio", "faq"];
-            const scrollPosition = window.scrollY + 140;
+        // Menu menyala saat section-nya melewati tengah layar
+        const pengamat = new IntersectionObserver(
+            (entri) => entri.forEach((e) => {
+                if (e.isIntersecting) setAktif(`#${e.target.id}`);
+            }),
+            { rootMargin: "-45% 0px -50% 0px" },
+        );
+        document.querySelectorAll("main > section[id]").forEach((el) => pengamat.observe(el));
 
-            for (let i = sectionIds.length - 1; i >= 0; i--) {
-                const el = document.getElementById(sectionIds[i]);
-                if (el && el.offsetTop <= scrollPosition) {
-                    setActiveSection(sectionIds[i]);
-                    return;
-                }
-            }
-            setActiveSection("");
+        return () => {
+            window.removeEventListener("scroll", cekScroll);
+            pengamat.disconnect();
         };
-
-        window.addEventListener("scroll", handleScroll, { passive: true });
-        handleScroll();
-        return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    // Lock body scroll when mobile menu open
     useEffect(() => {
-        document.body.style.overflow = menuOpen ? "hidden" : "";
+        if (!menuOpen) return;
+        document.body.style.overflow = "hidden";
+        const tutup = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            setMenuOpen(false);
+            tombolMenu.current?.focus();
+        };
+        // Kalau layar melebar, menu mobile harus ikut tertutup
+        const lebar = window.matchMedia("(min-width: 64rem)");
+        const cekLebar = () => lebar.matches && setMenuOpen(false);
+        window.addEventListener("keydown", tutup);
+        lebar.addEventListener("change", cekLebar);
         return () => {
             document.body.style.overflow = "";
+            window.removeEventListener("keydown", tutup);
+            lebar.removeEventListener("change", cekLebar);
         };
     }, [menuOpen]);
 
     return (
         <header
-            className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled
-                ? "bg-base-white/90 backdrop-blur-md shadow-sm border-b border-base-gray-light"
-                : "bg-base-white/75 backdrop-blur-sm border-b border-base-gray-light/60"
-                }`}
+            className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${scrolled || menuOpen ? "border-line bg-paper" : "border-transparent"}`}
         >
-            <nav className="max-w-6xl mx-auto px-6 h-16 md:h-18 flex items-center justify-between">
-                {/* Logo */}
-                <a
-                    href="#"
-                    className="flex items-center gap-2.5 group shrink-0 transition-transform active:scale-95"
-                    onClick={() => setMenuOpen(false)}
-                >
-                    <Image
-                        src="/logo.png"
-                        alt="Codevela Logo"
-                        width={160}
-                        height={64}
-                        className="h-12 md:h-14 w-auto object-contain mix-blend-multiply group-hover:opacity-80 transition-opacity duration-200"
-                        priority
-                    />
+            <nav aria-label="Navigasi utama" className="wrap flex h-18 items-center justify-between">
+                <a href="#beranda" onClick={() => setMenuOpen(false)} className="relative z-10 py-2">
+                    <Image src="/logo-mark.png" alt="Codevela, kembali ke atas" width={406} height={183} loading="eager" className="h-10 w-auto" />
                 </a>
 
-                {/* Desktop Nav */}
-                <div className="hidden md:flex items-center gap-8 text-sm">
-                    {NAV_LINKS.map((link) => {
-                        const isActive = activeSection === link.href.slice(1);
-                        return (
+                <ul className="hidden items-center gap-8 lg:flex">
+                    {NAV_LINKS.map((link) => (
+                        <li key={link.href}>
                             <a
-                                key={link.href}
                                 href={link.href}
-                                className={`relative font-mono text-xs tracking-wide py-1.5 transition-colors group ${isActive
-                                    ? "text-base-black font-bold"
-                                    : "text-base-gray-dark hover:text-base-black font-medium"
-                                    }`}
+                                aria-current={aktif === link.href ? "location" : undefined}
+                                className="group relative block py-3 text-[0.95rem]"
                             >
-                                <span>{link.label}</span>
-                                {isActive ? (
-                                    <motion.span
-                                        layoutId="activeNavIndicator"
-                                        className="absolute left-0 -bottom-0.5 w-full h-0.5 bg-base-black rounded-full"
-                                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                                    />
-                                ) : (
-                                    <span className="absolute left-0 -bottom-0.5 w-0 h-0.5 bg-base-black/40 transition-all duration-300 group-hover:w-full rounded-full" />
-                                )}
+                                {link.label}
+                                <span
+                                    aria-hidden
+                                    className={`absolute inset-x-0 bottom-2 h-px origin-left bg-ink transition-transform duration-400 ease-layar group-hover:scale-x-100 ${aktif === link.href ? "scale-x-100" : "scale-x-0"}`}
+                                />
                             </a>
-                        );
-                    })}
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="hidden lg:block">
+                    <Button href={CONTACT.primaryWaLink}>Konsultasi Gratis</Button>
                 </div>
 
-                {/* Desktop CTA */}
-                <a
-                    href={CONTACT.primaryWaLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hidden md:inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-5 py-2.5 rounded-full bg-base-black text-base-white hover:bg-base-gray-dark hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all shadow-xs"
-                >
-                    <span>Hubungi Kami</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-                </a>
-
-                {/* Mobile hamburger button */}
                 <button
+                    ref={tombolMenu}
+                    type="button"
+                    aria-expanded={menuOpen}
+                    aria-controls="menu-mobile"
+                    aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
                     onClick={() => setMenuOpen((v) => !v)}
-                    className="md:hidden w-10 h-10 rounded-xl border border-base-gray-light bg-base-white flex items-center justify-center text-base-black hover:bg-base-subtle active:scale-95 transition-all shadow-xs"
-                    aria-label="Toggle mobile menu"
+                    className="relative z-10 -mr-3 grid size-12 place-items-center lg:hidden"
                 >
-                    <motion.div
-                        animate={{ rotate: menuOpen ? 90 : 0 }}
-                        transition={{ duration: 0.2 }}
-                    >
-                        {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                    </motion.div>
+                    <span aria-hidden className={`absolute h-0.5 w-6 bg-ink transition-transform duration-300 ease-layar ${menuOpen ? "rotate-45" : "-translate-y-1"}`} />
+                    <span aria-hidden className={`absolute h-0.5 w-6 bg-ink transition-transform duration-300 ease-layar ${menuOpen ? "-rotate-45" : "translate-y-1"}`} />
                 </button>
             </nav>
 
-            {/* Mobile Animated Dropdown Menu */}
-            <AnimatePresence>
-                {menuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                        className="md:hidden overflow-hidden bg-base-white/95 backdrop-blur-xl border-b border-base-gray-light shadow-xl"
-                    >
-                        <div className="px-6 pt-4 pb-6 space-y-1">
-                            {NAV_LINKS.map((link, idx) => {
-                                const isActive = activeSection === link.href.slice(1);
-                                return (
-                                    <motion.a
-                                        key={link.href}
-                                        href={link.href}
-                                        initial={{ opacity: 0, x: -12 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: idx * 0.04, duration: 0.2 }}
-                                        onClick={() => setMenuOpen(false)}
-                                        className={`flex items-center justify-between py-3.5 text-sm font-mono border-b border-base-gray-light/60 last:border-b-0 transition-colors ${isActive
-                                            ? "text-base-black font-bold"
-                                            : "text-base-gray-dark hover:text-base-black font-medium"
-                                            }`}
-                                    >
-                                        <span>{link.label}</span>
-                                        {isActive && (
-                                            <span className="w-2 h-2 rounded-full bg-base-black" />
-                                        )}
-                                    </motion.a>
-                                );
-                            })}
-
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.2, duration: 0.25 }}
-                                className="pt-4"
-                            >
-                                <a
-                                    href={CONTACT.primaryWaLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={() => setMenuOpen(false)}
-                                    className="flex items-center justify-center gap-2 w-full text-center text-xs font-mono font-semibold px-5 py-3 rounded-full bg-base-black text-base-white hover:bg-base-gray-dark active:scale-[0.98] transition-all shadow-md"
-                                >
-                                    <MessageSquare className="w-4 h-4" />
-                                    <span>Hubungi Kami</span>
-                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+            <div
+                id="menu-mobile"
+                inert={!menuOpen}
+                className={`fixed inset-x-0 top-18 bottom-0 overflow-y-auto bg-paper transition-[clip-path,visibility] duration-500 ease-layar lg:hidden ${menuOpen ? "visible [clip-path:inset(0)]" : "invisible [clip-path:inset(0_0_100%_0)]"}`}
+            >
+                <div className="wrap flex min-h-full flex-col justify-between gap-10 pt-6 pb-8">
+                    <ul>
+                        {NAV_LINKS.map((link) => (
+                            <li key={link.href} className="border-b border-line">
+                                <a href={link.href} onClick={() => setMenuOpen(false)} className="block py-4 font-serif text-3xl tracking-tight">
+                                    {link.label}
                                 </a>
-                            </motion.div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                            </li>
+                        ))}
+                    </ul>
+                    <Button href={CONTACT.primaryWaLink} onClick={() => setMenuOpen(false)} className="w-full">
+                        Konsultasi Gratis
+                    </Button>
+                </div>
+            </div>
         </header>
     );
 }
